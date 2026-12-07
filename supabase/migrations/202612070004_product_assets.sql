@@ -17,7 +17,7 @@ create policy "Droply admin uploads draft assets" on storage.objects for insert 
 with check (
   bucket_id in ('product-images','product-files')
   and exists (select 1 from public.profiles p where p.id = (select auth.uid()) and p.role = 'admin')
-  and exists (select 1 from public.products p where p.id::text = split_part(name,'/',1) and p.status = 'draft')
+  and exists (select 1 from public.products p where p.id::text = split_part(objects.name,'/',1) and p.status = 'draft')
   and ((bucket_id = 'product-images' and name ~ '^[0-9a-f-]{36}/[0-9a-f-]{36}\.(jpg|png|webp)$')
     or (bucket_id = 'product-files' and name ~ '^[0-9a-f-]{36}/[0-9a-f-]{36}\.(pdf|zip)$'))
 );
