@@ -11,4 +11,4 @@ npm install
 npm run dev
 ```
 
-Buka http://localhost:3000. Katalog masih berupa data contoh. Jangan memasukkan API key atau data pelanggan ke repo publik ini.
+Buka http://localhost:3000. Katalog masih berupa data contoh. Jangan memasukkan API key atau data pelanggan ke repo publik ini. Lihat [roadmap](docs/roadmap.md).
