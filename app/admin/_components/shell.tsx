@@ -8,7 +8,7 @@ import { navigation } from "./nav";
 
 export function AdminShell({ name, children }: { name: string; children: ReactNode }) {
   const path = usePathname();
-  const index = Math.max(0, navigation.findIndex(item => item.href === path));
+  const index = Math.max(0, navigation.findIndex(item => item.href === path || (item.href !== "/admin" && path.startsWith(item.href + "/"))));
   const [compact, setCompact] = useState(false);
   const drawer = useRef<HTMLDialogElement>(null);
   const menuButton = useRef<HTMLButtonElement>(null);

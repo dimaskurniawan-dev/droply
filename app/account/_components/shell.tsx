@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect,useRef,type ReactNode } from "react";
-import { ArrowUpRight, ChevronRight, Download, Heart, Layers2, LayoutGrid, Library, LogOut, Menu, Receipt, ShieldCheck, Store, UserRound, X } from "lucide-react";
+import { ArrowUpRight, ChevronRight, Download, Heart, Layers2, LayoutGrid, Library, LogOut, Menu, Receipt, ShieldCheck, Store, UserRound, Waypoints, X } from "lucide-react";
 import type { Role } from "../../../lib/auth";
 import { logout } from "../../auth/actions";
 import { SubmitButton } from "./ui";
@@ -19,7 +19,7 @@ const nav=[
 const roleLabels:Record<Role,string>={customer:"Customer",affiliate:"Affiliate",admin:"Administrator"};
 export function CustomerShell({name,email,role,children}:{name:string;email:string;role:Role;children:ReactNode}){
  const path=usePathname();
- const current=nav.find(n=>n.href===path)??nav[0];
+ const current=path==="/account/affiliate"?{label:"Program affiliate"}:nav.find(n=>n.href===path)??nav[0];
  const drawer=useRef<HTMLDialogElement>(null),toggle=useRef<HTMLButtonElement>(null);
  useEffect(()=>{
   const desktop=matchMedia("(min-width: 901px)");
@@ -31,6 +31,7 @@ export function CustomerShell({name,email,role,children}:{name:string;email:stri
   return <><div className="cu-nav-head"><Link href="/account" className="cu-brand" onClick={()=>mobile&&drawer.current?.close()}><Layers2 size={28} strokeWidth={2.7}/><span>droply</span></Link>{mobile&&<button type="button" className="cu-icon" aria-label="Tutup menu" onClick={()=>drawer.current?.close()}><X size={20}/></button>}</div>
   <div className="cu-side-body"><span className="cu-nav-label">Koleksi pribadi</span><nav aria-label="Navigasi akun" className="cu-nav">{nav.slice(0,5).map(({href,label,icon:Icon})=><Link key={href} href={href} aria-current={path===href?"page":undefined} onClick={()=>mobile&&drawer.current?.close()}><Icon size={18}/><span>{label}</span>{path===href&&<i/>}</Link>)}</nav>
   <span className="cu-nav-label cu-nav-spaced">Preferensi</span><nav aria-label="Pengaturan akun" className="cu-nav">{nav.slice(5).map(({href,label,icon:Icon})=><Link key={href} href={href} aria-current={path===href?"page":undefined} onClick={()=>mobile&&drawer.current?.close()}><Icon size={18}/><span>{label}</span>{path===href&&<i/>}</Link>)}</nav>
+  <Link className="cu-workspace" href={role==="customer"?"/account/affiliate":"/affiliate"} onClick={()=>mobile&&drawer.current?.close()}><Waypoints size={17}/> {role==="customer"?"Program affiliate":"Affiliate studio"} <ArrowUpRight size={14}/></Link>
   {role==="admin"&&<Link className="cu-workspace" href="/admin"><ShieldCheck size={17}/> Workspace admin <ArrowUpRight size={14}/></Link>}</div>
   <div className="cu-side-bottom"><Link href="/#produk" className="cu-store"><Store size={17}/> Jelajahi toko <ArrowUpRight size={14}/></Link><div className="cu-person"><Link href="/account/profile" className="cu-avatar" aria-label="Profil" onClick={()=>mobile&&drawer.current?.close()}>{Array.from(name)[0]?.toLocaleUpperCase("id")}</Link><div><strong>{name}</strong><small title={email}>{roleLabels[role]}</small></div><form action={logout}><SubmitButton className="cu-icon" label="Keluar" iconOnly><LogOut size={17}/></SubmitButton></form></div></div></>;
  }

@@ -1,0 +1,1 @@
+export default function Loading(){return <div className="af-loading" role="status"><span className="sr-only">Memuat studio affiliate</span><div/><div/><div/></div>}

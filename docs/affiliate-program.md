@@ -1,0 +1,9 @@
+# Affiliate program foundation
+
+Run supabase/migrations/202612070006_affiliate_program.sql once after 0005. No dependencies or new env keys. Customer uses /account/affiliate; admin uses /admin/affiliates; approved affiliate uses /affiliate. Admin may preview /affiliate but cannot submit a customer application or receive a referral identity there.
+
+Only confirmed customers can submit via RPC. Rejected applicants can resubmit; pending/approved applications cannot be overwritten. Approval/rejection checks admin role in the DB; approval atomically changes the applicant role and creates a random referral code. Direct writes to applications and profile role are not granted to clients. Existing manually assigned affiliate roles without approved applications can enter the workspace but do not get a referral code in this phase.
+
+Partner products show real configured rates and estimated commission at the current effective price; no ledger or entitlement is created. Referral code is NOT a working tracking URL. Wallet, earnings, clicks, sales, withdrawals and conversion metrics remain unavailable until paid-order and attribution logic is built.
+
+Test with a separate verified customer: submit, refresh pending, review as admin, refresh/login as customer and check affiliate access and continued account access. Test rejection/resubmission, duplicate submission, direct RPC calls as customer to review, attempts to read another applicant, anon access, and role integrity. Test mobile, build, typecheck and database RLS before production. Admin review and role reassignment are currently the only approval path; suspension/revocation and payout compliance are future work.

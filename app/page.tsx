@@ -32,7 +32,8 @@ export default async function Home() {
           <SectionLabel>Program affiliate</SectionLabel>
           <h2 id="affiliate-heading">Bagikan produk yang kamu suka.</h2>
           <p>Rekomendasikan produk Droply lewat tautanmu dan dapatkan komisi dari penjualan yang memenuhi syarat.</p>
-          <span className="status"><i />Sedang disiapkan</span>
+          <a className="text-link" href="/account/affiliate">Gabung program affiliate <ArrowUpRight size={15}/></a>
+          <span className="status"><i />Pendaftaran dibuka · Komisi belum aktif</span>
         </div>
         <div className="affiliate-art" aria-hidden="true"><GitFork /><span><ArrowUpRight /></span></div>
       </section>
