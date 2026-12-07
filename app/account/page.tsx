@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowLeft, Layers, LogOut } from "lucide-react";
+import { ArrowLeft, Layers, LayoutDashboard, LogOut } from "lucide-react";
 import { requireAccount } from "../../lib/auth";
 import { logout } from "../auth/actions";
 import "../auth/auth.css";
@@ -11,7 +11,8 @@ export default async function AccountPage({ searchParams }: { searchParams: Prom
     <section className="auth-panel">
       <div className="auth-brand"><Layers size={28} aria-hidden /> droply</div>
       <h1>Halo, {profile.display_name || "kamu"}.</h1>
-      <p>Akun berhasil terhubung. Dashboard lengkap menyusul.</p>
+      {profile.role === "admin" ? <Link className="action action--primary" href="/admin"><LayoutDashboard size={16} aria-hidden /> Buka workspace admin</Link> :
+        <p>Akun berhasil terhubung. Dashboard lengkap menyusul.</p>}
       <div className="account-meta"><p>Email: {user.email}</p><p>Role: {profile.role}</p></div>
       {status === "logout-failed" && <p role="status">Belum berhasil keluar. Silakan coba lagi.</p>}
       <form action={logout}><button className="action action--neutral" type="submit"><LogOut size={16} aria-hidden /> Keluar</button></form>
