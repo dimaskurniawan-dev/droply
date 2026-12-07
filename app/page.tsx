@@ -1,4 +1,5 @@
 import { ArrowUp, ArrowUpRight, ChevronRight, GitFork, Layers2 } from "lucide-react";
+import { currentAccountUser } from "../lib/account/data";
 import { readPublicCatalog } from "../lib/products/public-catalog";
 import { Catalog } from "./components/catalog";
 import { Header } from "./components/header";
@@ -8,10 +9,10 @@ import { ActionLink, Brand, SectionLabel } from "./components/ui";
 
 export const dynamic = "force-dynamic";
 export default async function Home() {
-  const products = await readPublicCatalog();
+  const [products, user] = await Promise.all([readPublicCatalog(), currentAccountUser()]);
   return <div id="beranda">
     <a className="skip-link" href="#konten">Lewati ke konten</a>
-    <Header />
+    <Header signedIn={Boolean(user)} />
     <main id="konten" className="shell">
       <section className="hero" aria-labelledby="hero-heading">
         <div className="hero-copy">

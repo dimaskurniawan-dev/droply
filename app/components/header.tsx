@@ -11,7 +11,7 @@ const links = [
   ["Affiliate", "#affiliate"],
 ] as const;
 
-export function Header() {
+export function Header({ signedIn = false }: { signedIn?: boolean }) {
   const [open, setOpen] = useState(false);
   const header = useRef<HTMLElement>(null);
   const toggle = useRef<HTMLButtonElement>(null);
@@ -51,7 +51,7 @@ export function Header() {
         {links.map(([label, href]) => <a key={href} href={href}>{label}</a>)}
       </nav>
       <div className="nav-actions">
-        <a className="auth-nav-link" href="/login">Masuk</a>
+        <a className="auth-nav-link" href={signedIn ? "/account" : "/login"}>{signedIn ? "Akun saya" : "Masuk"}</a>
         <ActionLink href="#produk" tone="neutral">Lihat koleksi</ActionLink>
         <button className="icon-button menu-toggle" type="button" ref={toggle} aria-controls="main-nav"
           aria-expanded={open} aria-label={open ? "Tutup menu" : "Buka menu"} onClick={() => setOpen(!open)}>
