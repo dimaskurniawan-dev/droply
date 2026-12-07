@@ -11,9 +11,11 @@ export type Product = {
   sale_price: number | null;
   commission_percent: number;
   status: ProductStatus;
+  thumbnail_path: string | null;
+  file_path: string | null;
   created_at: string;
   updated_at: string;
 };
-export const statusLabels: Record<ProductStatus, string> = { draft: "Draf", published: "Siap publikasi", archived: "Arsip" };
+export const statusLabels: Record<ProductStatus, string> = { draft: "Draf", published: "Terbit", archived: "Arsip" };
 export const rupiah = (n: number) => "Rp" + n.toLocaleString("id-ID");
-export const productColumns = "id,name,description,category,price,sale_price,commission_percent,status,created_at,updated_at";
+export const productColumns = "id,name,description,category,price,sale_price,commission_percent,status,thumbnail_path,file_path,created_at,updated_at";

@@ -1,11 +1,14 @@
 import { ArrowUp, ArrowUpRight, ChevronRight, GitFork, Layers2 } from "lucide-react";
+import { readPublicCatalog } from "../lib/products/public-catalog";
 import { Catalog } from "./components/catalog";
 import { Header } from "./components/header";
 import { MotionEffects } from "./components/motion-effects";
 import { HeroArtwork } from "./components/poster";
 import { ActionLink, Brand, SectionLabel } from "./components/ui";
 
-export default function Home() {
+export const dynamic = "force-dynamic";
+export default async function Home() {
+  const products = await readPublicCatalog();
   return <div id="beranda">
     <a className="skip-link" href="#konten">Lewati ke konten</a>
     <Header />
@@ -22,7 +25,7 @@ export default function Home() {
         </div>
         <HeroArtwork />
       </section>
-      <Catalog />
+      <Catalog products={products} />
       <section className="affiliate" id="affiliate" aria-labelledby="affiliate-heading" data-reveal>
         <div className="affiliate-copy">
           <SectionLabel>Program affiliate</SectionLabel>

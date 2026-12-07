@@ -34,6 +34,11 @@ export async function saveProduct(form: FormData): Promise<Result> {
   if (!Number.isInteger(commission) || commission < 0 || commission > 100) return fail("Komisi harus berupa angka bulat 0–100%.");
   if (status === "published" && !description) return fail("Isi deskripsi sebelum menandai produk siap publikasi.");
   const db = await createSupabaseServer();
+  if (status === "published") {
+    if (!id) return fail("Simpan draf, lalu upload cover dan file sebelum publikasi.");
+    const { data: assets } = await db.from("products").select("thumbnail_path,file_path").eq("id",id).maybeSingle();
+    if (!assets?.thumbnail_path || !assets?.file_path) return fail("Upload cover dan file produk terlebih dahulu.");
+  }
   const values = { name, description, category, status, price, sale_price: sale, commission_percent: commission };
   const response = id
     ? await db.from("products").update(values).eq("id", id).eq("updated_at", version).select("id").maybeSingle()
@@ -41,6 +46,7 @@ export async function saveProduct(form: FormData): Promise<Result> {
   if (response.error) return fail("Produk gagal disimpan. Periksa koneksi atau migrasi database.");
   if (!response.data) return fail("Produk sudah berubah atau tidak ditemukan. Tutup formulir dan muat ulang halaman.");
   revalidatePath("/admin/products");
+  revalidatePath("/");
   return { ok: true };
 }
 
@@ -49,8 +55,9 @@ export async function deleteDraft(id: string, version: string): Promise<Result> 
   if (!uuid(id) || !Number.isFinite(Date.parse(version))) return fail("Identitas produk tidak valid.");
   const db = await createSupabaseServer();
   const { data, error } = await db.from("products").delete().eq("id", id).eq("status", "draft").eq("updated_at", version).select("id").maybeSingle();
-  if (error) return fail("Draf gagal dihapus.");
-  if (!data) return fail("Draf sudah berubah atau tidak tersedia. Muat ulang halaman.");
+  if (error) return fail("Draf gagal dihapus. Produk dengan aset harus diarsipkan.");
+  if (!data) return fail("Draf sudah berubah, memiliki aset, atau tidak tersedia. Arsipkan produk beraset.");
   revalidatePath("/admin/products");
+  revalidatePath("/");
   return { ok: true };
 }
