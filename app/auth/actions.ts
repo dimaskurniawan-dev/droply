@@ -1,0 +1,43 @@
+"use server";
+import { redirect } from "next/navigation";
+import { createSupabaseServer } from "../../lib/supabase/server";
+import { supabaseConfig } from "../../lib/supabase/config";
+
+function value(form: FormData, key: string) {
+  const item = form.get(key);
+  return typeof item === "string" ? item : "";
+}
+
+export async function login(form: FormData) {
+  if (!supabaseConfig()) redirect("/login?status=setup");
+  const email = value(form, "email").trim();
+  const password = value(form, "password");
+  if (!email || email.length > 254 || !password || password.length > 128) redirect("/login?status=invalid");
+  const supabase = await createSupabaseServer();
+  const { error } = await supabase.auth.signInWithPassword({ email, password });
+  if (error) redirect("/login?status=invalid");
+  redirect("/account");
+}
+
+export async function register(form: FormData) {
+  if (!supabaseConfig()) redirect("/register?status=setup");
+  const email = value(form, "email").trim();
+  const password = value(form, "password");
+  const name = value(form, "display_name").trim();
+  if (!name || name.length > 80 || !email || email.length > 254 || password.length < 10 || password.length > 128) redirect("/register?status=invalid");
+  const supabase = await createSupabaseServer();
+  const { data, error } = await supabase.auth.signUp({
+    email, password, options: { data: { display_name: name } },
+  });
+  if (error) redirect("/register?status=failed");
+  if (data.session) redirect("/account");
+  redirect("/login?status=check-email");
+}
+
+export async function logout() {
+  if (!supabaseConfig()) redirect("/login");
+  const supabase = await createSupabaseServer();
+  const { error } = await supabase.auth.signOut({ scope: "local" });
+  if (error) redirect("/account?status=logout-failed");
+  redirect("/login");
+}

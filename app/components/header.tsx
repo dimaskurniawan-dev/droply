@@ -3,6 +3,7 @@
 import { Menu, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { ActionLink, Brand } from "./ui";
+import "../auth/auth.css";
 
 const links = [
   ["Kategori", "#kategori"],
@@ -50,6 +51,7 @@ export function Header() {
         {links.map(([label, href]) => <a key={href} href={href}>{label}</a>)}
       </nav>
       <div className="nav-actions">
+        <a className="auth-nav-link" href="/login">Masuk</a>
         <ActionLink href="#produk" tone="neutral">Lihat koleksi</ActionLink>
         <button className="icon-button menu-toggle" type="button" ref={toggle} aria-controls="main-nav"
           aria-expanded={open} aria-label={open ? "Tutup menu" : "Buka menu"} onClick={() => setOpen(!open)}>
