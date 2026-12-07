@@ -2,6 +2,7 @@ import Link from "next/link";
 import { Activity, ArrowRight, ArrowUpRight, CalendarDays, CircleUserRound, Database, Layers2, ListChecks, Package, Settings2, ShieldCheck, UsersRound, Waypoints } from "lucide-react";
 import { readProfileCounts, requireAdmin } from "../../lib/admin/data";
 import { Count } from "./_components/count";
+import { BusinessAnalytics } from "./_components/business-analytics";
 import { Badge, PageHeading, PanelTitle } from "./_components/ui";
 
 export const metadata = { title: "Ringkasan" };
@@ -29,6 +30,7 @@ export default async function Overview() {
         <div className="ad-plate ad-plate-base"/><div className="ad-plate ad-plate-mid"/><div className="ad-plate ad-plate-top"><Layers2 /></div>
       </div></div>
     </section>
+    <BusinessAnalytics today={new Intl.DateTimeFormat("sv-SE", { timeZone: "Asia/Jakarta", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date())} />
     <section className="ad-block"><div className="ad-section-head"><h2>Distribusi akun</h2><Link href="/admin/users">Lihat pengguna <ArrowRight size={14} /></Link></div>
       <div className="ad-stats">{stats.map(({ label, icon: Icon, value }) => <article className="ad-stat" key={label}>
         <div className="ad-stat-top"><span>{label}</span><Icon size={16} /></div>
