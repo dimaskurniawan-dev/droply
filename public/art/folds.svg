@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 144">
+  <defs>
+    <pattern id="lines" width="5" height="5" patternUnits="userSpaceOnUse"><path d="M0 0V5" stroke="#262929" stroke-width="2.2"/></pattern>
+    <pattern id="slant" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(35)"><path d="M0 0V5" stroke="#262929" stroke-width="2.2"/></pattern>
+  </defs>
+  <path fill="url(#lines)" d="m0 79 71-73 48 40-68 83zM112 91l68-81 60 31-74 89z"/>
+  <path fill="url(#slant)" d="m51 129 68-83 61-36-68 81z"/>
+</svg>

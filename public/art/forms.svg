@@ -1,0 +1,4 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 144" fill="#394839">
+  <defs><g id="form"><path d="M0 0h42v42A42 42 0 0 1 0 0Zm42 0h42a42 42 0 0 1-42 42zM0 42h42v42A42 42 0 0 1 0 42Zm42 0h42a42 42 0 0 1-42 42z"/></g></defs>
+  <g transform="rotate(-16 120 72)"><use href="#form" x="20" y="-8"/><use href="#form" x="104" y="-8"/><use href="#form" x="62" y="76"/><use href="#form" x="146" y="76"/></g>
+</svg>

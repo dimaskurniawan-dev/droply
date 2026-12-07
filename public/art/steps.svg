@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 144" fill="none" stroke="#a0acb5">
+  <defs>
+    <path id="step" d="m16 84 89-57 26 15 69-40 21 13-90 55-26-15-69 42Z"/>
+    <g id="steps"><use href="#step"/><use href="#step" y="4"/><use href="#step" y="8"/><use href="#step" y="12"/></g>
+  </defs>
+  <use href="#steps"/><use href="#steps" y="16"/><use href="#steps" y="32"/><use href="#steps" y="48"/>
+</svg>

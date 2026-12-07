@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 144" fill="none" stroke="#e2efff" stroke-width="1.1">
+  <defs>
+    <path id="petal" d="M142 70C180 32 186 4 163 4C136 5 112 43 108 59C103 78 120 88 142 70Z"/>
+    <g id="fan"><use href="#petal"/><use href="#petal" transform="rotate(6 120 72)"/><use href="#petal" transform="rotate(12 120 72)"/><use href="#petal" transform="rotate(18 120 72)"/><use href="#petal" transform="rotate(24 120 72)"/></g>
+    <g id="arc"><use href="#fan"/><use href="#fan" transform="rotate(30 120 72)"/><use href="#fan" transform="rotate(60 120 72)"/></g>
+  </defs>
+  <g transform="translate(-11 6) rotate(-16 120 72) translate(120 72) scale(1.48 .84) translate(-120 -72)">
+    <use href="#arc"/><use href="#arc" transform="rotate(90 120 72)"/><use href="#arc" transform="rotate(180 120 72)"/><use href="#arc" transform="rotate(270 120 72)"/>
+  </g>
+</svg>
