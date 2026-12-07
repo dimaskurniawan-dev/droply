@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { useFormStatus } from "react-dom";
-import { ArrowRight, Heart, LoaderCircle, type LucideIcon } from "lucide-react";
+import { ArrowRight, Download, Heart, Library, LoaderCircle, Receipt } from "lucide-react";
 import type { ReactNode } from "react";
 import { changeWishlist } from "../actions";
 import { rupiah } from "../../../lib/products/model";
@@ -14,7 +14,9 @@ export function SubmitButton({children,label,className="cu-button cu-primary",ic
 export function Heading({eyebrow,title,description,action}:{eyebrow:string;title:string;description:string;action?:ReactNode}){
  return <header className="cu-heading"><div><span className="cu-eyebrow">{eyebrow}</span><h1>{title}</h1><p>{description}</p></div>{action}</header>;
 }
-export function Empty({icon:Icon,title,description,link=false}:{icon:LucideIcon;title:string;description:string;link?:boolean}){
+const emptyIcons={library:Library,downloads:Download,transactions:Receipt,wishlist:Heart};
+export function Empty({icon,title,description,link=false}:{icon:keyof typeof emptyIcons;title:string;description:string;link?:boolean}){
+ const Icon=emptyIcons[icon];
  return <div className="cu-empty"><div className="cu-empty-art" aria-hidden="true"><div className="cu-empty-orbit"/><div className="cu-empty-icon"><Icon size={31} strokeWidth={1.5}/></div></div><h2>{title}</h2><p>{description}</p>{link&&<Link href="/#produk" className="cu-button cu-primary">Jelajahi koleksi <ArrowRight size={16}/></Link>}</div>;
 }
 export function WishlistButton({id,saved,back="wishlist"}:{id:string;saved:boolean;back?:"wishlist"|"overview"}){

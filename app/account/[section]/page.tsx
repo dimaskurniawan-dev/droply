@@ -1,12 +1,11 @@
 import { notFound } from "next/navigation";
-import { Download, Library, Receipt } from "lucide-react";
 import { getAccount } from "../../../lib/account/data";
 import { Empty,Heading } from "../_components/ui";
 
 const sections={
- library:{title:"Koleksi saya",description:"Satu tempat untuk seluruh produk digital yang kamu miliki.",icon:Library,empty:"Koleksimu menunggu",note:"Produk yang berhasil dibeli akan muncul di sini setelah sistem pembelian terhubung."},
- downloads:{title:"Unduhan",description:"Akses file digital yang menjadi hakmu.",icon:Download,empty:"Unduhan belum tersedia",note:"Akses file akan diaktifkan setelah validasi pembayaran dan kepemilikan tersedia."},
- transactions:{title:"Riwayat transaksi",description:"Pantau pesanan dan status pembayaran.",icon:Receipt,empty:"Transaksi belum terhubung",note:"Checkout masih dalam pengembangan. Riwayat transaksi asli akan ditampilkan di sini."}
+ library:{title:"Koleksi saya",description:"Satu tempat untuk seluruh produk digital yang kamu miliki.",icon:"library",empty:"Koleksimu menunggu",note:"Produk yang berhasil dibeli akan muncul di sini setelah sistem pembelian terhubung."},
+ downloads:{title:"Unduhan",description:"Akses file digital yang menjadi hakmu.",icon:"downloads",empty:"Unduhan belum tersedia",note:"Akses file akan diaktifkan setelah validasi pembayaran dan kepemilikan tersedia."},
+ transactions:{title:"Riwayat transaksi",description:"Pantau pesanan dan status pembayaran.",icon:"transactions",empty:"Transaksi belum terhubung",note:"Checkout masih dalam pengembangan. Riwayat transaksi asli akan ditampilkan di sini."}
 } as const;
 export default async function AccountSection({params}:{params:Promise<{section:string}>}){
  await getAccount();
