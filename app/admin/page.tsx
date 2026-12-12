@@ -1,15 +1,19 @@
 import Link from "next/link";
 import { Activity, ArrowRight, ArrowUpRight, CalendarDays, CircleUserRound, Database, Layers2, ListChecks, Package, Settings2, ShieldCheck, UsersRound, Waypoints } from "lucide-react";
 import { readProfileCounts, requireAdmin } from "../../lib/admin/data";
+import { analyticsRange } from "../../lib/admin/analytics-model";
+import { readTestAnalytics } from "../../lib/admin/analytics";
 import { Count } from "./_components/count";
 import { BusinessAnalytics } from "./_components/business-analytics";
 import { Badge, PageHeading, PanelTitle } from "./_components/ui";
 
 export const metadata = { title: "Ringkasan" };
 
-export default async function Overview() {
+export default async function Overview({searchParams}:{searchParams:Promise<Record<string,string|string[]|undefined>>}) {
   const { profile } = await requireAdmin();
-  const counts = await readProfileCounts();
+  const today = new Intl.DateTimeFormat("sv-SE", {timeZone:"Asia/Jakarta",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date());
+  const range=analyticsRange(await searchParams,today);
+  const [counts,analytics]=await Promise.all([readProfileCounts(),readTestAnalytics(range.from,range.to)]);
   const stats = [
     { label: "Total pengguna", icon: UsersRound, value: counts && counts.admin + counts.affiliate + counts.customer },
     { label: "Customer", icon: CircleUserRound, value: counts?.customer },
@@ -30,7 +34,7 @@ export default async function Overview() {
         <div className="ad-plate ad-plate-base"/><div className="ad-plate ad-plate-mid"/><div className="ad-plate ad-plate-top"><Layers2 /></div>
       </div></div>
     </section>
-    <BusinessAnalytics today={new Intl.DateTimeFormat("sv-SE", { timeZone: "Asia/Jakarta", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date())} />
+    <BusinessAnalytics key={range.period+range.from+range.to} today={today} {...range} data={analytics}/>
     <section className="ad-block"><div className="ad-section-head"><h2>Distribusi akun</h2><Link href="/admin/users">Lihat pengguna <ArrowRight size={14} /></Link></div>
       <div className="ad-stats">{stats.map(({ label, icon: Icon, value }) => <article className="ad-stat" key={label}>
         <div className="ad-stat-top"><span>{label}</span><Icon size={16} /></div>

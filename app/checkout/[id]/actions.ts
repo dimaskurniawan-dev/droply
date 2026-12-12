@@ -19,6 +19,6 @@ export async function createOrder(form:FormData){
  if(error||typeof data!=="string"||!uuidPattern.test(data))redirect(back+"?status="+(error?.message==="Price changed"?"price":error?.message==="Test order limit"?"limit":"failed"));
  revalidatePath("/account");
  revalidatePath("/account/transactions");
- revalidatePath("/admin/orders");
+ revalidatePath("/admin/orders");revalidatePath("/admin");
  redirect("/account/transactions/"+data);
 }
