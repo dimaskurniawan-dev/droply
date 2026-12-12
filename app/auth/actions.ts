@@ -19,6 +19,8 @@ export async function login(form: FormData) {
   const supabase = await createSupabaseServer();
   const { error } = await supabase.auth.signInWithPassword({ email, password });
   if (error) redirect(failure("invalid"));
+  const {data:level}=await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
+  if(level?.nextLevel==="aal2"&&level.currentLevel!=="aal2")redirect("/auth/mfa?"+new URLSearchParams({next:next||"/account"}));
   redirect(next || "/account");
 }
 

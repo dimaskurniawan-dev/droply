@@ -10,6 +10,7 @@ const messages: Record<string, string> = {
   invalid: "Periksa kembali informasi yang kamu masukkan.",
   failed: "Pendaftaran belum berhasil. Coba lagi nanti.",
   "check-email": "Periksa email untuk tautan konfirmasi. Jika akun sudah ada, gunakan halaman masuk.",
+  "password-updated": "Kata sandi berhasil diperbarui. Silakan masuk kembali.",
   "confirm-failed": "Tautan konfirmasi tidak valid atau sudah kedaluwarsa.",
 };
 export function AuthPanel({ mode, status, next }: { mode: "login" | "register"; status?: string; next?: string }) {
@@ -28,6 +29,7 @@ export function AuthPanel({ mode, status, next }: { mode: "login" | "register"; 
         {signup && <label>Nama<input name="display_name" autoComplete="name" required maxLength={80} placeholder="Nama kamu" /></label>}
         <label>Email<input name="email" type="email" autoComplete="email" required maxLength={254} placeholder="nama@email.com" /></label>
         <PasswordField key={mode} signup={signup} />
+        {!signup&&<Link className="auth-forgot" href="/forgot-password">Lupa kata sandi?</Link>}
         <button className="action action--primary" disabled={!ready} type="submit">{signup ? "Buat akun" : "Masuk"}</button>
       </form>
       {signup && <p className="auth-policy-links">Sebelum membuat akun, baca <Link href="/legal/terms">Syarat dan ketentuan</Link> serta <Link href="/legal/privacy">Kebijakan privasi</Link> versi pra-peluncuran.</p>}

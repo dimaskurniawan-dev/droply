@@ -4,7 +4,7 @@ import { supabaseConfig } from "./supabase/config";
 
 export type Role = "customer" | "affiliate" | "admin";
 
-export async function requireAccount() {
+export async function requireBaseAccount() {
   if (!supabaseConfig()) redirect("/login?status=setup");
   const supabase = await createSupabaseServer();
   const { data: { user }, error } = await supabase.auth.getUser();
@@ -16,6 +16,15 @@ export async function requireAccount() {
     throw new Error("Account profile unavailable.");
   }
   return { user, profile: { id: profile.id as string, display_name: profile.display_name as string, role: profile.role as Role } };
+}
+
+export async function requireAccount() {
+  const account=await requireBaseAccount();
+  const db=await createSupabaseServer();
+  const {data,error}=await db.auth.mfa.getAuthenticatorAssuranceLevel();
+  if(error || !data) redirect("/auth/mfa?status=unavailable");
+  if((account.profile.role==="admin" || data.nextLevel==="aal2") && (data.currentLevel!=="aal2" || data.nextLevel!=="aal2")) redirect("/auth/mfa");
+  return account;
 }
 
 export async function requireRole(allowed: readonly Role[]) {
