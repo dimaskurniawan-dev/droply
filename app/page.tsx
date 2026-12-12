@@ -39,7 +39,7 @@ export default async function Home() {
       </section>
     </main>
     <footer className="footer" id="tentang"><div className="shell footer-inner"><Brand />
-      <p>Produk digital untuk para kreator.</p>
+      <p>Produk digital untuk para kreator. Tautan partner menggunakan cookie referral selama 7 hari untuk mencatat kunjungan dan menyiapkan atribusi.</p>
       <a className="text-link" href="#beranda">Kembali ke atas <ArrowUp size={15} aria-hidden="true" /></a>
     </div></footer>
     <MotionEffects />
