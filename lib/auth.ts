@@ -9,6 +9,7 @@ export async function requireAccount() {
   const supabase = await createSupabaseServer();
   const { data: { user }, error } = await supabase.auth.getUser();
   if (error || !user) redirect("/login");
+  if (!user.email_confirmed_at) redirect("/login?status=check-email");
   const { data: profile, error: profileError } = await supabase.from("profiles")
     .select("id, display_name, role").eq("id", user.id).single();
   if (profileError || !profile || !["customer", "affiliate", "admin"].includes(profile.role)) {

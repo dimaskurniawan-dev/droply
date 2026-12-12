@@ -13,9 +13,9 @@ export async function GET(request: NextRequest) {
     const { error } = await supabase.auth.verifyOtp({ token_hash: token, type: "email" });
     if (!error) {
       destination.pathname = "/account";
-      return NextResponse.redirect(destination, { headers: { "Cache-Control": "private, no-store" } });
+      return NextResponse.redirect(destination, { headers: { "Cache-Control": "private, no-store", "Referrer-Policy": "no-referrer" } });
     }
   }
   destination.searchParams.set("status", "confirm-failed");
-  return NextResponse.redirect(destination, { headers: { "Cache-Control": "private, no-store" } });
+  return NextResponse.redirect(destination, { headers: { "Cache-Control": "private, no-store", "Referrer-Policy": "no-referrer" } });
 }
