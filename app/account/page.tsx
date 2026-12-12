@@ -1,18 +1,19 @@
 import Link from "next/link";
 import { ArrowRight, ArrowUpRight, BookOpen, Download, Heart, Layers2, Library, Receipt, ShieldCheck } from "lucide-react";
 import { getAccount,readWishlist } from "../../lib/account/data";
+import { countMyTestOrders } from "../../lib/orders/data";
 import { readPublicCatalog } from "../../lib/products/public-catalog";
 import { Feedback, ProductCard } from "./_components/ui";
 
 export default async function AccountPage({searchParams}:{searchParams:Promise<{status?:string}>}){
- const [{profile,user},wishlist,products,params]=await Promise.all([getAccount(),readWishlist(),readPublicCatalog(),searchParams]);
+ const [{profile,user},wishlist,products,params,orderCount]=await Promise.all([getAccount(),readWishlist(),readPublicCatalog(),searchParams,countMyTestOrders()]);
  const name=profile.display_name.trim().split(/\s+/)[0]||"kamu";
  const saved=new Set(wishlist?.map(w=>w.product_id)??[]);
  const cards=[
   {label:"Koleksi saya",icon:Library,href:"/account/library",value:"—",note:"Pembelian belum terhubung"},
   {label:"Unduhan",icon:Download,href:"/account/downloads",value:"—",note:"Akses setelah pembayaran"},
   {label:"Wishlist",icon:Heart,href:"/account/wishlist",value:wishlist?String(wishlist.length)+(wishlist.length===100?"+":""):"—",note:"Produk tersimpan"},
-  {label:"Transaksi",icon:Receipt,href:"/account/transactions",value:"—",note:"Checkout belum aktif"},
+  {label:"Transaksi",icon:Receipt,href:"/account/transactions",value:orderCount===null?"—":String(orderCount),note:"Pesanan pengujian"},
  ];
  return <div className="cu-page"><header className="cu-heading"><div><span className="cu-eyebrow">RUANG KREATIF / AKUN SAYA</span><h1>Halo, {name}.</h1><p>Ruang pribadi untuk ide, karya, dan koleksi digitalmu.</p></div><span className="cu-account-status"><ShieldCheck size={15}/>{user.email_confirmed_at?"Email terverifikasi":"Email belum terverifikasi"}</span></header>
  <Feedback status={params.status}/>

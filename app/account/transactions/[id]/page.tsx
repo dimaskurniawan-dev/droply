@@ -1,0 +1,17 @@
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { ArrowLeft,FlaskConical,Receipt,ShieldCheck } from "lucide-react";
+import { readMyOrder } from "../../../../lib/orders/data";
+import { methodLabels,statusLabels,orderNumber,orderDate,uuidPattern } from "../../../../lib/orders/model";
+import { rupiah } from "../../../../lib/products/model";
+import { Heading,SubmitButton } from "../../_components/ui";
+import { cancelOrder } from "../actions";
+import "../orders.css";
+export const metadata={title:"Detail pesanan"};
+export default async function Detail({params,searchParams}:{params:Promise<{id:string}>;searchParams:Promise<{status?:string}>}){
+ const [{id},p]=await Promise.all([params,searchParams]);if(!uuidPattern.test(id))notFound();
+ const {order:o,error}=await readMyOrder(id);
+ if(error)return <p role="alert">Detail pesanan sementara tidak tersedia.</p>;
+ if(!o)notFound();
+ return <div className="cu-page"><Heading eyebrow="PESANAN / PENGUJIAN" title="Detail pesanan" description={orderNumber(o.id)} action={<Link className="cu-button" href="/account/transactions"><ArrowLeft size={15}/> Kembali</Link>}/><p className="co-notice"><FlaskConical size={17}/> Pesanan uji berhasil tercatat. Tidak ada uang yang dibayarkan.</p>{p.status==="failed"&&<p className="cu-feedback is-error" role="alert">Pesanan tidak dapat dibatalkan atau sudah berubah.</p>}<section className="cu-panel co-detail"><div className="co-detail-head"><span className="cu-strip-icon"><Receipt size={24}/></span><div><h2>{o.product_name}</h2><p>{orderDate(o.created_at)} WIB</p></div><span className="cu-role">{statusLabels[o.status]}</span></div><div className="co-fields"><div><span>Metode uji</span><strong>{methodLabels[o.payment_method]}</strong></div><div><span>Harga normal</span><strong>{rupiah(o.list_price)}</strong></div>{o.total<o.list_price&&<div><span>Diskon</span><strong>−{rupiah(o.list_price-o.total)}</strong></div>}<div><span>Total produk</span><strong>{rupiah(o.total)}</strong></div></div><p className="co-notice"><ShieldCheck size={17}/> Tidak ada tagihan, komisi aktual, atau akses file dari pesanan uji.</p>{o.status==="test_pending"&&<form action={cancelOrder}><input type="hidden" name="id" value={o.id}/><SubmitButton label="Batalkan pesanan uji" className="cu-button">Batalkan pesanan uji</SubmitButton></form>}</section></div>;
+}

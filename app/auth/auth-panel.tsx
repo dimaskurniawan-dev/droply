@@ -12,7 +12,7 @@ const messages: Record<string, string> = {
   "check-email": "Periksa email untuk tautan konfirmasi. Jika akun sudah ada, gunakan halaman masuk.",
   "confirm-failed": "Tautan konfirmasi tidak valid atau sudah kedaluwarsa.",
 };
-export function AuthPanel({ mode, status }: { mode: "login" | "register"; status?: string }) {
+export function AuthPanel({ mode, status, next }: { mode: "login" | "register"; status?: string; next?: string }) {
   const signup = mode === "register";
   const ready = Boolean(supabaseConfig());
   const notice = !ready ? messages.setup : status && Object.hasOwn(messages, status) ? messages[status] : null;
@@ -24,6 +24,7 @@ export function AuthPanel({ mode, status }: { mode: "login" | "register"; status
       <p>{signup ? "Mulai perjalanan kreatifmu bersama Droply." : "Masuk untuk mengakses akun Droply."}</p>
       {notice && <p role="status" className="auth-notice">{notice}</p>}
       <form action={signup ? register : login} className="auth-form">
+        {!signup && next && <input type="hidden" name="next" value={next} />}
         {signup && <label>Nama<input name="display_name" autoComplete="name" required maxLength={80} placeholder="Nama kamu" /></label>}
         <label>Email<input name="email" type="email" autoComplete="email" required maxLength={254} placeholder="nama@email.com" /></label>
         <PasswordField key={mode} signup={signup} />

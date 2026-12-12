@@ -1,6 +1,7 @@
 "use server";
 import { redirect } from "next/navigation";
 import { createSupabaseServer } from "../../lib/supabase/server";
+import { safeCheckoutReturn } from "../../lib/orders/model";
 import { supabaseConfig } from "../../lib/supabase/config";
 
 function value(form: FormData, key: string) {
@@ -9,14 +10,16 @@ function value(form: FormData, key: string) {
 }
 
 export async function login(form: FormData) {
-  if (!supabaseConfig()) redirect("/login?status=setup");
+  const next = safeCheckoutReturn(value(form, "next"));
+  const failure = (status: string) => "/login?"+new URLSearchParams({status,...(next?{next}:{})});
+  if (!supabaseConfig()) redirect(failure("setup"));
   const email = value(form, "email").trim();
   const password = value(form, "password");
-  if (!email || email.length > 254 || !password || password.length > 128) redirect("/login?status=invalid");
+  if (!email || email.length > 254 || !password || password.length > 128) redirect(failure("invalid"));
   const supabase = await createSupabaseServer();
   const { error } = await supabase.auth.signInWithPassword({ email, password });
-  if (error) redirect("/login?status=invalid");
-  redirect("/account");
+  if (error) redirect(failure("invalid"));
+  redirect(next || "/account");
 }
 
 export async function register(form: FormData) {
