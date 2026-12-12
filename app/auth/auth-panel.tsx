@@ -30,6 +30,7 @@ export function AuthPanel({ mode, status, next }: { mode: "login" | "register"; 
         <PasswordField key={mode} signup={signup} />
         <button className="action action--primary" disabled={!ready} type="submit">{signup ? "Buat akun" : "Masuk"}</button>
       </form>
+      {signup && <p className="auth-policy-links">Sebelum membuat akun, baca <Link href="/legal/terms">Syarat dan ketentuan</Link> serta <Link href="/legal/privacy">Kebijakan privasi</Link> versi pra-peluncuran.</p>}
       <p className="auth-switch">{signup ? "Sudah punya akun?" : "Belum punya akun?"} <Link href={signup ? "/login" : "/register"}>{signup ? "Masuk" : "Daftar"}</Link></p>
       <div className="auth-foot"><LockKeyhole size={14} aria-hidden /> Autentikasi Droply</div>
     </section>

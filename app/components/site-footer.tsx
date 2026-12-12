@@ -1,0 +1,6 @@
+import Link from "next/link";
+import { ArrowUpRight,Layers2 } from "lucide-react";
+import { policyLinks } from "../../lib/site/policies";
+export function SiteFooter(){
+ return <footer className="sf-footer" id="tentang"><div className="shell"><div className="sf-grid"><div className="sf-intro"><Link className="brand" href="/" aria-label="Droply, beranda"><Layers2 strokeWidth={2.8} aria-hidden="true"/>droply</Link><p>Produk digital untuk ide dan karya berikutnya.</p><span className="sf-stage"><i/> Tahap pengembangan · pembayaran belum aktif</span></div><nav aria-label="Jelajahi Droply"><h2>Droply</h2><Link href="/#produk">Koleksi produk</Link><Link href="/about">Tentang kami</Link><Link href="/account/affiliate">Program affiliate <ArrowUpRight size={12}/></Link></nav><nav aria-label="Bantuan"><h2>Bantuan</h2><Link href="/help">Pusat bantuan</Link><Link href="/contact">Kontak</Link><Link href="/account/transactions">Riwayat pesanan</Link></nav><nav aria-label="Legal"><h2>Legal</h2>{policyLinks.map(p=><Link key={p.href} href={p.href}>{p.label}</Link>)}</nav></div><div className="sf-bottom"><span>© 2026 Droply</span><span>Indonesia · Bahasa Indonesia</span><Link href="/legal/privacy#cookie">Informasi cookie</Link></div></div></footer>;
+}

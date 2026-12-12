@@ -1,0 +1,9 @@
+import Link from "next/link";
+import { Mail,ShieldCheck,HelpCircle,ArrowUpRight } from "lucide-react";
+import { supportEmail } from "../../../lib/site/support";
+export const metadata={title:"Kontak | Droply"};
+export const dynamic="force-dynamic";
+export default function Contact(){
+ const email=supportEmail();
+ return <><div className="info-heading"><span className="section-label">DROPLY / CONTACT</span><h1>Mari terhubung.</h1><p>Pertanyaan tentang produk, akun, kerja sama atau privasi? Siapkan informasi yang relevan agar masalah lebih mudah dipahami.</p></div><div className="info-cards info-help-cards"><section className="info-card"><span className="info-icon"><Mail size={23}/></span><h2>Email pengelola</h2>{email?<><p>Gunakan alamat ini untuk pertanyaan layanan dan permintaan terkait data pribadi.</p><a className="info-contact-link" href={"mailto:"+email}>{email} <ArrowUpRight size={15}/></a></>:<p>Kanal email resmi belum diumumkan. Droply masih dalam tahap pengembangan; pengiriman permintaan dari halaman ini belum tersedia.</p>}</section><Link className="info-card" href="/help"><span className="info-icon"><HelpCircle size={23}/></span><ArrowUpRight size={17} className="info-card-arrow"/><h2>Pusat bantuan</h2><p>Temukan panduan akun, pesanan uji, unduhan, dan affiliate.</p></Link></div><section className="info-about-copy"><h2>Informasi yang perlu disiapkan</h2><p>Sertakan topik pertanyaan, nomor pesanan jika relevan, serta penjelasan singkat mengenai kendala. Untuk kerja sama, jelaskan tujuan dan bentuk kolaborasi yang diusulkan.</p><div className="info-notice"><ShieldCheck size={19}/><span>Jangan mengirim kata sandi, OTP, nomor kartu, atau dokumen identitas melalui email bantuan umum.</span></div><p>Identitas resmi usaha, alamat dan jam operasional dukungan akan dilengkapi sebelum peluncuran komersial.</p></section></>;
+}

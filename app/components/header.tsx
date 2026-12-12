@@ -9,6 +9,7 @@ const links = [
   ["Kategori", "#kategori"],
   ["Produk unggulan", "#produk"],
   ["Affiliate", "#affiliate"],
+  ["Bantuan", "/help"],
 ] as const;
 
 export function Header({ signedIn = false }: { signedIn?: boolean }) {
