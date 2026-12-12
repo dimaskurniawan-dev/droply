@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { ArrowLeft, Layers, LockKeyhole } from "lucide-react";
 import { login, register } from "./actions";
+import { PasswordField } from "./password-field";
 import { supabaseConfig } from "../../lib/supabase/config";
 import "./auth.css";
 
@@ -25,7 +26,7 @@ export function AuthPanel({ mode, status }: { mode: "login" | "register"; status
       <form action={signup ? register : login} className="auth-form">
         {signup && <label>Nama<input name="display_name" autoComplete="name" required maxLength={80} placeholder="Nama kamu" /></label>}
         <label>Email<input name="email" type="email" autoComplete="email" required maxLength={254} placeholder="nama@email.com" /></label>
-        <label>Kata sandi<input name="password" type="password" autoComplete={signup ? "new-password" : "current-password"} required minLength={signup ? 10 : 1} maxLength={128} placeholder={signup ? "Minimal 10 karakter" : "Kata sandi kamu"} /></label>
+        <PasswordField key={mode} signup={signup} />
         <button className="action action--primary" disabled={!ready} type="submit">{signup ? "Buat akun" : "Masuk"}</button>
       </form>
       <p className="auth-switch">{signup ? "Sudah punya akun?" : "Belum punya akun?"} <Link href={signup ? "/login" : "/register"}>{signup ? "Masuk" : "Daftar"}</Link></p>

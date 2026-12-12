@@ -10,3 +10,12 @@
 .auth-panel .auth-notice{padding:12px;border:1px solid var(--line);border-radius:var(--radius-sm);margin-top:16px;color:var(--ink);background:var(--raised)}
 .auth-foot{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--muted);border-top:1px solid var(--line);padding-top:20px;margin-top:24px}.account-meta{display:grid;gap:8px;margin:22px 0;overflow-wrap:anywhere}
 @media(max-width:480px){.auth-nav-link{font-size:12px}.nav-actions{gap:5px}.nav-actions .action{padding-inline:8px}}
+
+.auth-password-field{display:grid;gap:7px;min-width:0}
+.auth-password-input{position:relative;min-width:0}
+.auth-form .auth-password-input input{padding-right:50px}
+.auth-password-input input::-ms-reveal{display:none}
+.auth-password-toggle{position:absolute;right:4px;top:50%;transform:translateY(-50%);width:44px;height:40px;display:grid;place-items:center;border-radius:var(--radius-sm);background:transparent;color:var(--muted);transition:background .18s,color .18s}
+.auth-password-toggle:hover,.auth-password-toggle[aria-pressed=true]{color:var(--ink);background:#ffffff09}
+.auth-password-toggle:focus-visible{outline-offset:-3px}
+@media(prefers-reduced-motion:reduce){.auth-password-toggle{transition:none}}
