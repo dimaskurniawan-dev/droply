@@ -1,4 +1,5 @@
 "use server";
+import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { createSupabaseServer } from "../../lib/supabase/server";
 import { safeCheckoutReturn } from "../../lib/orders/model";
@@ -44,5 +45,7 @@ export async function logout() {
   const supabase = await createSupabaseServer();
   const { error } = await supabase.auth.signOut({ scope: "local" });
   if (error) redirect("/account?status=logout-failed");
+  const jar=await cookies();
+  for(const name of ["droply_ref_visitor","droply_ref_visit"])jar.set(name,"",{path:"/",maxAge:0,httpOnly:true,sameSite:"lax",secure:process.env.NODE_ENV==="production"});
   redirect("/login");
 }

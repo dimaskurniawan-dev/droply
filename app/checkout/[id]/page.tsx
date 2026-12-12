@@ -11,7 +11,7 @@ import "./checkout.css";
 
 export const dynamic="force-dynamic";
 export const metadata={title:"Checkout | Droply",robots:{index:false,follow:false}};
-const errors:Record<string,string>={verify:"Verifikasi email sebelum membuat pesanan.",invalid:"Informasi checkout tidak valid.",price:"Harga berubah. Periksa total terbaru sebelum mencoba kembali.",limit:"Batas 30 pesanan uji per 24 jam tercapai.",failed:"Pesanan belum berhasil dibuat. Periksa migration atau ketersediaan produk."};
+const errors:Record<string,string>={"security-setup":"Pengamanan checkout belum terkonfigurasi. Hubungi pengelola.",verify:"Verifikasi email sebelum membuat pesanan.",invalid:"Informasi checkout tidak valid.",price:"Harga berubah. Periksa total terbaru sebelum mencoba kembali.",limit:"Batas 30 pesanan uji per 24 jam tercapai.",failed:"Pesanan belum berhasil dibuat. Periksa migration atau ketersediaan produk."};
 export default async function Checkout({params,searchParams}:{params:Promise<{id:string}>;searchParams:Promise<{status?:string}>}){
  const [{id},query,user,products]=await Promise.all([params,searchParams,currentAccountUser(),readPublicCatalog()]);
  if(!uuidPattern.test(id))notFound();
