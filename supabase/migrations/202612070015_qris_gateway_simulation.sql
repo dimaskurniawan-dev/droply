@@ -31,7 +31,7 @@ end; $$;
 
 create function public.signal_test_qris_payment(p_order uuid) returns boolean
 language plpgsql security definer set search_path='' as $$
-declare actor uuid:=auth.uid(); item public.test_orders%rowtype; invoice public.test_qris_invoices%rowtype;
+declare actor uuid:=auth.uid(); item public.test_orders%rowtype; invoice public.test_qris_invoices%rowtype; receipt_time timestamptz;
 begin
  if actor is null or (select auth.jwt()->>'aal') is distinct from 'aal2' or not exists(select 1 from public.profiles p where p.id=actor and p.role='admin') then raise exception 'Admin required'; end if;
  select * into item from public.test_orders where id=p_order for update;
@@ -39,8 +39,9 @@ begin
  select * into invoice from public.test_qris_invoices where order_id=item.id for update;
  if not found or invoice.amount<>item.total then return false; end if;
  if invoice.transaction_id is not null then return true; end if;
- if clock_timestamp()>invoice.expires_at then return false; end if;
- update public.test_qris_invoices set transaction_id=gen_random_uuid(),received_at=now(),signal_by=actor where order_id=item.id;
+ receipt_time:=clock_timestamp();
+ if receipt_time>invoice.expires_at then return false; end if;
+ update public.test_qris_invoices set transaction_id=gen_random_uuid(),received_at=receipt_time,signal_by=actor where order_id=item.id;
  return true;
 end; $$;
 
@@ -56,7 +57,7 @@ begin
  if item.status='test_cancelled' then return jsonb_build_object('success',true,'paid',false,'state','cancelled'); end if;
  if invoice.amount<>item.total then raise exception 'Invoice amount mismatch'; end if;
  if invoice.transaction_id is null then
-  return jsonb_build_object('success',true,'paid',false,'state',case when now()>invoice.expires_at then 'expired' else 'pending' end);
+  return jsonb_build_object('success',true,'paid',false,'state',case when clock_timestamp()>invoice.expires_at then 'expired' else 'pending' end);
  end if;
  if invoice.received_at is null or invoice.received_at>invoice.expires_at then raise exception 'Invalid simulated receipt'; end if;
  if item.status='test_pending' then
@@ -70,7 +71,7 @@ begin
    values(item.id,item.affiliate_id,item.product_name,item.estimated_commission);
   end if;
   update public.test_orders set status='test_paid' where id=item.id;
-  update public.test_qris_invoices set settled_at=now() where order_id=item.id;
+  update public.test_qris_invoices set settled_at=clock_timestamp() where order_id=item.id;
  elsif item.status<>'test_paid' or invoice.settled_at is null then
   raise exception 'Unexpected simulated payment state';
  end if;
