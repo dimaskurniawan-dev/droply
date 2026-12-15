@@ -9,7 +9,8 @@ export async function confirmSimulation(form:FormData){
  const id=form.get("id");
  if(typeof id!=="string"||!uuidPattern.test(id))redirect("/admin/orders?result=failed");
  const db=await createSupabaseServer();
- const {data,error}=await db.rpc("confirm_test_payment",{p_order:id});
+ const qris=form.get("qris")==="yes";
+ const {data,error}=await db.rpc(qris?"signal_test_qris_payment":"confirm_test_payment",{p_order:id});
  revalidatePath("/admin/orders");revalidatePath("/admin");revalidatePath("/admin/withdrawals");revalidatePath("/account","layout");revalidatePath("/affiliate","layout");
- redirect("/admin/orders?result="+(error||data!==true?"failed":"paid"));
+ redirect("/admin/orders?result="+(error||data!==true?"failed":qris?"signaled":"paid"));
 }
