@@ -6,7 +6,14 @@ export function gardaConfig(){
  try{
   const u=new URL(raw);
   if(u.username||u.password||u.pathname!=="/"||u.search||u.hash||!(u.protocol==="https:"||u.protocol==="http:"&&process.env.NODE_ENV!=="production"&&["localhost","127.0.0.1"].includes(u.hostname)))return null;
-  return {origin:u.origin,key};
+  if(!["http://127.0.0.1:3001","https://pay.zettaz.my.id"].includes(u.origin))return null;
+  const clientId=process.env.GARDAPAY_CF_ACCESS_CLIENT_ID?.trim(),clientSecret=process.env.GARDAPAY_CF_ACCESS_CLIENT_SECRET?.trim();
+  const access:Record<string,string>={};
+  if(u.origin==="https://pay.zettaz.my.id"){
+   if(!clientId||!clientSecret||!/^[a-zA-Z0-9._-]{1,256}$/.test(clientId)||!/^[a-zA-Z0-9_-]{1,256}$/.test(clientSecret))return null;
+   access["CF-Access-Client-Id"]=clientId;access["CF-Access-Client-Secret"]=clientSecret;
+  }
+  return {origin:u.origin,key,access};
  }catch{return null;}
 }
 export const gardaEnabled=()=>process.env.GARDAPAY_SANDBOX_ENABLED==="true";
@@ -28,15 +35,15 @@ function parse(value:unknown,origin:string,reference:string,amount:number,expect
  }else if(v.transaction!==undefined)return null;
  return {id:v.id,amount,state:v.status,created,expires,checkoutUrl:v.checkout_url,transaction,paid};
 }
-export async function readGardaInvoice(order:string,amount:number,gatewayId:string|null){
- const config=gardaConfig();if(!config)return null;
+export async function readGardaInvoice(order:string,amount:number,gatewayId:string|null,expectedOrigin?:string){
+ const config=gardaConfig();if(!config||(expectedOrigin&&expectedOrigin!==config.origin))return null;
  const reference="droply-test-"+order;
  try{
   const response=await fetch(config.origin+(gatewayId?"/v1/invoices/"+gatewayId:"/v1/invoices"),{
-   method:gatewayId?"GET":"POST",headers:{"X-API-Key":config.key,"Content-Type":"application/json"},
+   method:gatewayId?"GET":"POST",headers:{"X-API-Key":config.key,"Content-Type":"application/json",...config.access},
    ...(gatewayId?{}:{body:JSON.stringify({reference,amount})}),cache:"no-store",redirect:"error",signal:AbortSignal.timeout(5000)
   });
-  if(!response.ok)return null;
+  if(!response.ok||!response.headers.get("content-type")?.includes("application/json"))return null;
   return parse(await response.json(),config.origin,reference,amount,gatewayId);
  }catch{return null;}
 }

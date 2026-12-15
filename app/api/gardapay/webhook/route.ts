@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 import { NextResponse } from "next/server";
 import { supabaseConfig } from "../../../../lib/supabase/config";
 import { referralKey,proofNow,signProof } from "../../../../lib/affiliate/referral-proof";
-import { readGardaInvoice } from "../../../../lib/orders/gardapay";
+import { gardaConfig,readGardaInvoice } from "../../../../lib/orders/gardapay";
 import { uuidPattern } from "../../../../lib/orders/model";
 export const runtime="nodejs";
 export const dynamic="force-dynamic";
@@ -16,8 +16,8 @@ async function readBody(request:Request):Promise<Buffer|null>{
  try{while(true){const {done,value}=await reader.read();if(done)break;size+=value.length;if(size>8192){await reader.cancel();return null;}chunks.push(Buffer.from(value));}return Buffer.concat(chunks);}finally{reader.releaseLock();}
 }
 export async function POST(request:Request){
- const secret=process.env.GARDAPAY_WEBHOOK_SECRET?.trim(),key=referralKey(),config=supabaseConfig();
- if(process.env.GARDAPAY_WEBHOOK_ENABLED!=="true"||!secret||! /^[a-f0-9]{64}$/.test(secret)||!key||!config)return reply(503);
+ const secret=process.env.GARDAPAY_WEBHOOK_SECRET?.trim(),key=referralKey(),config=supabaseConfig(),gatewayConfig=gardaConfig();
+ if(process.env.GARDAPAY_WEBHOOK_ENABLED!=="true"||!secret||! /^[a-f0-9]{64}$/.test(secret)||!key||!config||!gatewayConfig)return reply(503);
  if(!request.headers.get("content-type")?.toLowerCase().startsWith("application/json"))return reply(415);
  const ts=request.headers.get("x-gardapay-timestamp")??"",sig=request.headers.get("x-gardapay-signature")??"";
  if(!/^\d{10}$/.test(ts)||Math.abs(proofNow()-Number(ts))>300||! /^[a-f0-9]{64}$/.test(sig))return reply(401);
@@ -30,11 +30,11 @@ export async function POST(request:Request){
   if(!event||event.type!=="invoice.paid"||event.mode!=="test"||!uuid(event.id)||!uuid(event.invoice_id)||typeof event.reference!=="string"||!event.reference.startsWith("droply-test-")||!uuid(event.reference.slice(12))||typeof event.amount!=="number"||!Number.isSafeInteger(event.amount)||event.amount<1000||event.amount>100000000||typeof event.transaction_id!=="string")return reply(400);
   const order=event.reference.slice(12),gateway=event.invoice_id,amount=event.amount;
   // Treat the webhook as a notification only. Re-fetch authoritative sandbox status.
-  const invoice=await readGardaInvoice(order,amount,gateway);
+  const invoice=await readGardaInvoice(order,amount,gateway,gatewayConfig.origin);
   if(!invoice||invoice.state!=="paid"||!invoice.transaction||invoice.transaction!==event.transaction_id||invoice.paid===null)return reply(503);
   const stamp=proofNow();
   const db=createClient(config.url,config.key,{auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false}});
-  const {data,error}=await db.rpc("receive_test_gardapay_webhook",{p_event:event.id,p_order:order,p_gateway:gateway,p_amount:amount,p_created:invoice.created,p_expires:invoice.expires,p_transaction:invoice.transaction,p_paid:invoice.paid,p_ts:stamp,p_sig:signProof(key,["gardapay-webhook-v1",event.id,order,gateway,amount,invoice.created,invoice.expires,invoice.transaction,invoice.paid,stamp])});
+  const {data,error}=await db.rpc("receive_test_gardapay_webhook_v2",{p_event:event.id,p_order:order,p_origin:gatewayConfig.origin,p_gateway:gateway,p_amount:amount,p_created:invoice.created,p_expires:invoice.expires,p_transaction:invoice.transaction,p_paid:invoice.paid,p_ts:stamp,p_sig:signProof(key,["gardapay-webhook-v2",event.id,order,gatewayConfig.origin,gateway,amount,invoice.created,invoice.expires,invoice.transaction,invoice.paid,stamp])});
   if(error||data!==true)return reply(503);
   // A committed event remains safe to retry even if cache refresh fails.
   revalidatePath("/account","layout");revalidatePath("/admin","layout");revalidatePath("/affiliate","layout");
